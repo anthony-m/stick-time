@@ -81,12 +81,19 @@ function yt(u){try{const x=new URL(/^https?:/i.test(u=String(u||'').trim())?u:'h
 // Clip times are seconds into the video, to a tenth. 0 to 0 means the whole video.
 const tm=v=>{v=String(v??'').trim();if(!v)return 0;const m=v.match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);return m?Math.round(((+m[1]||0)*60+ +m[2])*10)/10:NaN},mmss=s=>{s=Math.round(s*10)/10;const m=Math.floor(s/60),x=Math.round((s-m*60)*10)/10;return m+':'+(x<10?'0':'')+x},sec=v=>{v=Number(v);return v>0&&v<86400?Math.round(v*10)/10:0};
 const from=d=>d.start||(yt(d.url)||{}).at||0,clip=d=>d.end>from(d);
-// Drill names come from the video's own chapters. Times are estimates until checked in "Set clips".
-const PACK='ht20',VID='https://www.youtube.com/watch?v=j1aHxpsm3AI',PACKED=[['First drill','Hands',2,28],['Narrow','Hands',28,36],['Forehand','Hands',36,47],['Backhand','Weak side',47,57],['5-point toe drag','Toe drag',57,85],['4 widths drill','Control',85,103],['Triangle puck swap','Control',103,120],['Bottom hand only','Weak side',120,133],['Back to front','Control',133,145],['Single leg','Control',145,158]];
-function addPack(){if(!S.packs.includes(PACK)){PACKED.forEach(([name,tag,start,end],i)=>{if(!i)return;const id=PACK+'-'+(i+1);if(!drill(id))S.drills.push({id,name,tag,notes:'',work:60,url:VID,start,end,rough:true})});S.packs.push(PACK);save()}
- // Drops the unnamed "First drill" once, unless it has been given a real name.
- const X=PACK+'-1',NF=PACK+'-nofirst',SP=PACK+'-session';if(!S.packs.includes(NF)){const d=drill(X);if(d&&d.name==='First drill'){S.drills=S.drills.filter(x=>x.id!==X);S.sessions.forEach(q=>{const std=q.id===SP&&q.items.length===10&&q.items.every(i=>i.work===60);q.items=q.items.filter(i=>i.d!==X);if(std)q.items=ten(q.items.map(i=>i.d))})}S.packs.push(NF);save()}
- if(!S.packs.includes(SP)){const ids=PACKED.map((_,i)=>PACK+'-'+(i+1)).filter(drill);if(ids.length&&!sess(SP))S.sessions.push({id:SP,name:'Video 10',rest:10,days:[],items:ten(ids)});S.packs.push(SP);save()}}
+// Names and start times read off the video's on-screen titles. Each clip stops 2 seconds before the next title was seen.
+// [id, name, skill, start, end, name used in an earlier version, setup note]
+const PACK='ht20',SP=PACK+'-session',VID='https://www.youtube.com/watch?v=j1aHxpsm3AI',PACKED=[
+['ht20-20','Wide horizontal figure 8s','Control',10,15,'','Setup: two extra pucks, side by side and spread apart.'],['ht20-11','Vertical figure 8s','Control',17,20,'','Setup: two extra pucks, one in front of the other.'],['ht20-12','Wide vertical figure 8s','Control',22,28,'','Setup: two extra pucks, spread farther apart.'],['ht20-2','Narrow to wide','Hands',30,36,'Narrow','Setup: four extra pucks in a row.'],['ht20-3','Forehand Ls','Hands',38,44,'Forehand',''],['ht20-4','Backhand Ls','Weak side',46,53,'Backhand',''],['ht20-5','5-point toe drag','Toe drag',55,59,'5-point toe drag',''],['ht20-13','Backhand toe pulls','Toe drag',61,66,'',''],['ht20-14','Backhand toe drags','Toe drag',68,73,'',''],['ht20-15','Backhand cutbacks','Weak side',75,81,'',''],['ht20-6','4 widths drill','Control',83,96,'4 widths drill',''],['ht20-16','Wide with one hand release','Hands',98,105,'',''],['ht20-7','Triangle puck swap','Control',107,117,'Triangle puck swap','Setup: extra pucks in a triangle.'],['ht20-17','Top hand only','Weak side',119,122,'',''],['ht20-8','Bottom hand only','Weak side',124,126,'Bottom hand only',''],['ht20-9','Back to front','Control',128,132,'Back to front',''],['ht20-18','Fake pass pullbacks','Dekes',134,139,'',''],['ht20-10','Single leg stickhandling','Control',141,148,'Single leg',''],['ht20-19','Squat hold stickhandling','Control',150,156,'','']];
+// Runs once per device. Anything already renamed or timed by hand is kept.
+function addPack(){const V2=PACK+'-v2';if(S.packs.includes(V2))return;const X=PACK+'-1',mine=d=>(yt(d.url)||{}).id===yt(VID).id,f=drill(X);
+ if(f&&f.name==='First drill'){S.drills=S.drills.filter(d=>d.id!==X);S.sessions.forEach(q=>q.items=q.items.filter(i=>i.d!==X))}
+ PACKED.forEach(([id,name,tag,start,end,old,notes])=>{const d=drill(id),rough=id==='ht20-19';
+  if(d){if(d.name===old)d.name=name;if(d.rough)Object.assign(d,{start,end,rough});if(!d.notes)d.notes=notes}
+  else if(!S.drills.some(x=>mine(x)&&x.name.trim().toLowerCase()===name.toLowerCase()))S.drills.push({id,name,tag,notes,work:60,url:VID,start,end,rough})});
+ const all=S.drills.filter(mine).sort((a,b)=>from(a)-from(b));S.drills=S.drills.filter(d=>!mine(d)).concat(all);
+ const q=sess(SP),items=ten(all.map(d=>d.id));if(q)q.items=items;else if(!S.packs.includes(SP))S.sessions.push({id:SP,name:'Video 10',rest:10,days:[],items});
+ S.packs=[...new Set([...S.packs,PACK,SP,PACK+'-nofirst',V2])];save()}
 // Ten minutes of work, shared evenly between the drills.
 function ten(ids){const n=ids.length;return ids.map((d,i)=>({d,work:Math.max(5,Math.floor(600/n)+(i<600%n?1:0))}))}
 let S,page='today',fault='';
