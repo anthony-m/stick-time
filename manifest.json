@@ -1,0 +1,10 @@
+{
+  "name": "Stick Time",
+  "short_name": "Stick Time",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b3fa6",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

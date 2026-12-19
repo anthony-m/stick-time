@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stick Time">
+<meta name="theme-color" content="#0b3fa6">
+<title>Stick Time</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#081226);--ink:light-dark(#0c1a33,#eef4ff);--soft:light-dark(#4d5b75,#a9b8d4);--line:light-dark(#cdd8ea,#24365a);--blue:light-dark(#0b3fa6,#7fa8ff);--on:light-dark(#fff,#081226);--field:light-dark(#0b3fa6,#0f2f78);--red:light-dark(#cf1230,#ff5a70);--ice:light-dark(#eef5ff,#0d1c3a)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Avenir Next",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.big{font-family:"Avenir Next Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:38px}h2{font-size:30px}h3{font-size:22px}p{margin:0}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:10px;background:none;cursor:pointer;touch-action:manipulation;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit}
+.go{background:var(--red);border-color:var(--red);color:var(--on)}.bad{color:var(--red)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+label{display:block;font-weight:600;font-size:15px}label input,label select,label textarea{margin-top:4px;font-weight:400;font-size:17px}
+.soft{color:var(--soft)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1 1 0}
+header{background:var(--field);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 20px 10px;display:flex;gap:10px 24px;align-items:center;flex-wrap:wrap}
+header h1{flex:1 1 auto}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{border-color:transparent;padding:0 14px}nav button[aria-current=page]{background:#fff;color:#0b3fa6}
+.stripe{height:12px;background:repeating-linear-gradient(90deg,#cf1230 0 22px,#fff 22px 28px)}
+main{max-width:1180px;margin:auto;padding:22px 20px calc(40px + env(safe-area-inset-bottom))}
+.list{border-top:3px solid var(--blue);margin-top:14px}.item{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:var(--ice)}
+.tag{font-size:14px;font-weight:600;color:var(--blue)}
+#today{display:grid;gap:28px;align-items:start}@media(min-width:800px){#today{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.ring{position:relative;background:var(--ice);border-radius:20px;padding:20px;overflow:hidden;text-align:center}
+.ring svg{display:block;width:min(100%,340px);margin:auto;transform:rotate(-90deg)}
+.ring>div{position:absolute;inset:0;display:grid;place-content:center}.ring .big{font-size:88px}
+.tracks{display:flex;justify-content:space-between;margin-top:16px;text-align:center;font-size:14px}.tracks i{display:block;width:30px;height:30px;border-radius:50%;border:3px solid var(--line);margin:4px auto 0}.tracks i.on{background:var(--red);border-color:var(--red)}
+.bars{display:flex;gap:5px;align-items:flex-end;height:170px;margin-top:14px;border-bottom:3px solid var(--blue)}.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px}.bars b{display:block;background:var(--line);border-radius:4px 4px 0 0}.bars b.on{background:var(--red)}
+.days{display:flex;gap:5px;font-size:13px;color:var(--soft)}.days span{flex:1;text-align:center}
+dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:16px;padding:22px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#081226b0}
+form{display:grid;gap:14px}.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.pick button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.err{color:var(--red);font-weight:600}
+#run{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#run.work{--clock:var(--red)}#run.rest,#run.ready{--clock:var(--blue)}
+.rtop{display:flex;gap:14px;align-items:center;padding:10px 20px;border-bottom:3px solid var(--clock)}
+.rmid{display:grid;gap:20px;padding:16px 20px;overflow:auto;align-content:center}@media(min-width:800px) and (orientation:landscape){.rmid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}}
+#vid{aspect-ratio:16/9;background:var(--ice);border-radius:12px;overflow:hidden;display:grid;place-items:center;text-align:center;padding:0}#vid iframe{width:100%;height:100%;border:0}#vid p{padding:20px;font-size:20px}
+.clock{text-align:center}#secs{font-size:clamp(110px,19vw,230px);color:var(--clock);font-variant-numeric:tabular-nums;line-height:.95}
+#phase{font-size:34px}#next{font-size:19px}
+.rbot{display:flex;gap:12px;justify-content:center;padding:10px 20px 14px}.rbot button{min-height:68px;font-size:22px;flex:1 1 0;max-width:260px}
+@media(max-width:600px){h1{font-size:30px}nav button{padding:0 10px}.item img{width:76px}.item{flex-wrap:wrap}#phase{font-size:27px}.rbot{gap:8px}.rbot button{padding:0 6px;font-size:18px}}
+</style></head><body>
+<header><h1>Stick Time</h1><nav aria-label="Pages"><button data-go="today">Today</button><button data-go="drills">Drills</button><button data-go="sessions">Sessions</button><button data-go="history">History</button></nav></header><div class="stripe"></div>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<section id="run" hidden aria-label="Session running">
+<div class="rtop"><h3 id="rname" class="grow"></h3><span id="rpos" class="soft"></span><button id="rend">End</button></div>
+<div class="rmid"><div><div id="vid"></div><div class="row" style="margin-top:10px"><p id="notes" class="grow"></p><a id="ytl" class="btn" target="_blank" rel="noopener">Open in YouTube</a></div></div>
+<div class="clock"><p id="phase" class="big" aria-live="polite"></p><p id="secs" class="big"></p><p id="next" class="soft"></p></div></div>
+<div class="rbot"><button id="rback">Back</button><button id="rpause" class="go">Pause</button><button id="rskip">Skip</button></div>
+</section>
+<script>
+'use strict';{
+const $=i=>document.getElementById(i),KEY='sticktime.v1',DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],TAGS=['Hands','Toe drag','Dekes','Weak side','Control'];
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const p2=n=>String(n).padStart(2,'0'),dk=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),ago=n=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate()-n)};
+const dur=s=>s<60?s+' sec':Math.floor(s/60)+(s%60?':'+p2(s%60):'')+' min',num=(v,a,b,d)=>{v=Math.round(Number(v));return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
+const seed=()=>{const D=[['d1','Wide dribble','Hands','Roll the wrists and move the puck well outside each foot.'],['d2','Quick narrow hands','Hands','Small, fast touches in front of you. Keep the puck quiet.'],['d3','Toe drag','Toe drag','Reach out, turn the toe over the puck and pull it back in.'],['d4','Figure eight','Control','Weave around two pucks or pylons without touching them.'],['d5','Eyes-up dribble','Control','Look at a spot on the wall, not at the puck.'],['d6','Backhand side only','Weak side','Keep the puck on the backhand side and move it front to back.'],['d7','Fake and pull','Dekes','Sell the forehand with your shoulders, then pull to the backhand.'],['d8','Top hand only','Weak side','One hand on the stick. Slow and controlled.']];
+ const it=(...a)=>a.map(d=>({d,work:60}));
+ return{v:1,goal:5,drills:D.map(([id,name,tag,notes])=>({id,name,tag,notes,work:60,url:''})),sessions:[{id:'s1',name:'Daily 5',rest:15,days:[0,1,2,3,4,5,6],items:it('d1','d2','d3','d4','d5')},{id:'s2',name:'Hands and dekes',rest:20,days:[],items:it('d1','d2','d3','d7','d6','d8','d4','d5')}],log:[]}};
+// Rebuilds saved or imported data field by field, so a bad file can't break the app.
+function clean(o){if(!o||typeof o!=='object'||!Array.isArray(o.drills)||!Array.isArray(o.sessions))throw Error('not a Stick Time backup');
+ const T=(v,n)=>String(v??'').slice(0,n),drills=o.drills.filter(d=>d&&d.id&&d.name).map(d=>({id:T(d.id,40),name:T(d.name,80),tag:TAGS.includes(d.tag)?d.tag:TAGS[0],notes:T(d.notes,500),work:num(d.work,5,3600,60),url:yt(d.url)?T(d.url,300):''})),ids=new Set(drills.map(d=>d.id));
+ return{v:1,goal:num(o.goal,1,240,5),drills,sessions:o.sessions.filter(s=>s&&s.id&&s.name).map(s=>({id:T(s.id,40),name:T(s.name,80),rest:num(s.rest,0,600,15),days:(Array.isArray(s.days)?s.days:[]).filter(d=>DAYS[d]).map(Number),items:(Array.isArray(s.items)?s.items:[]).filter(i=>i&&ids.has(i.d)).map(i=>({d:i.d,work:num(i.work,5,3600,60)}))})),log:(Array.isArray(o.log)?o.log:[]).filter(l=>l&&/^\d{4}-\d\d-\d\d$/.test(l.day)).map(l=>({id:T(l.id||uid(),40),day:l.day,name:T(l.name,80),sec:num(l.sec,0,86400,0),done:!!l.done}))}}
+function yt(u){try{const x=new URL(/^https?:/i.test(u=String(u||'').trim())?u:'https://'+u),o=x.hostname.replace(/^(www|m|music)\./,'');let id;
+ if(o==='youtu.be')id=x.pathname.split('/')[1];else if(o==='youtube.com'||o==='youtube-nocookie.com')id=x.searchParams.get('v')||(x.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)||[])[1];
+ if(!/^[\w-]{11}$/.test(id||''))return null;const t=x.searchParams.get('t')||x.searchParams.get('start')||'',m=t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/)||[];return{id,at:(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)}}catch{return null}}
+let S,page='today',fault='';
+function load(){let raw=null;try{raw=localStorage.getItem(KEY);S=raw?clean(JSON.parse(raw)):seed()}catch(e){S=seed();fault='Saved data could not be read. The starter drills are showing.';try{if(raw)localStorage.setItem(KEY+'.damaged',raw)}catch{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));fault='';return true}catch{fault='This browser is not saving changes. Check that private browsing is off.';return false}}
+const drill=i=>S.drills.find(d=>d.id===i),sess=i=>S.sessions.find(s=>s.id===i),total=s=>s.items.reduce((a,i)=>a+i.work,0),secs=k=>S.log.reduce((a,l)=>a+(l.day===k?l.sec:0),0),met=k=>secs(k)>=S.goal*60;
+const streak=()=>{let n=0,i=met(dk(ago(0)))?0:1;while(met(dk(ago(i)))){n++;i++}return n};
+const thumb=d=>{const y=yt(d.url);return y?`<img src="https://i.ytimg.com/vi/${y.id}/mqdefault.jpg" alt="" loading="lazy">`:''};
+const V={
+today(){const t=ago(0),k=dk(t),s=secs(k),f=Math.min(1,s/(S.goal*60)),C=2*Math.PI*88,mine=S.sessions.filter(x=>x.days.includes(t.getDay())&&x.items.length),rest=S.sessions.filter(x=>!mine.includes(x)&&x.items.length),n=streak(),mon=(t.getDay()+6)%7;
+ const card=x=>{const did=S.log.some(l=>l.day===k&&l.name===x.name&&l.done);return`<div class="item"><div class="grow"><h3>${h(x.name)}</h3><p class="soft">${x.items.length} drills, ${dur(total(x))} of work${did?'. Done today':''}</p></div><button class="${did?'':'go'}" data-start="${h(x.id)}">${did?'Go again':'Start'}</button></div>`};
+ return`<div id="today"><div><div class="ring"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="100" cy="100" r="88" fill="none" stroke="var(--red)" stroke-width="12" stroke-dasharray="${f*C} ${C}"/></svg><div><p class="big">${Math.floor(s/60)}</p><p>of ${S.goal} min today</p></div></div><div class="tracks">${[0,1,2,3,4,5,6].map(i=>{const d=ago(mon-i);return`<span>${DAYS[d.getDay()]}<i class="${met(dk(d))?'on':''}"></i></span>`}).join('')}</div></div>
+ <div><h2>${t.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})}</h2><p class="soft">${n?`${n} day streak`:'Reach the goal today to start a streak.'}</p><div class="list">${mine.map(card).join('')||'<p class="item">Nothing planned today. Pick any session below.</p>'}</div>${rest.length?`<h3 style="margin-top:26px">Other sessions</h3><div class="list">${rest.map(card).join('')}</div>`:''}</div></div>`},
+drills(){return`<div class="row"><h2 class="grow">Drills</h2><button class="go" data-drill="">Add drill</button></div><div class="list">${S.drills.map(d=>`<div class="item">${thumb(d)}<div class="grow"><h3>${h(d.name)}</h3><p class="tag">${h(d.tag)}, ${dur(d.work)}${d.url?'':', no video yet'}</p><p class="soft">${h(d.notes)}</p></div><button data-drill="${h(d.id)}" aria-label="Edit ${h(d.name)}">Edit</button></div>`).join('')||'<p class="item">No drills yet. Add one to get started.</p>'}</div>`},
+sessions(){return`<div class="row"><h2 class="grow">Sessions</h2><button class="go" data-sess="" ${S.drills.length?'':'disabled'}>New session</button></div><div class="list">${S.sessions.map(s=>`<div class="item"><div class="grow"><h3>${h(s.name)}</h3><p class="tag">${s.days.length===7?'Every day':s.days.length?[1,2,3,4,5,6,0].filter(d=>s.days.includes(d)).map(d=>DAYS[d]).join(', '):'Any day'}</p><p class="soft">${s.items.map(i=>h(drill(i.d).name)).join(', ')||'No drills in this one yet'}</p></div><button data-sess="${h(s.id)}" aria-label="Edit ${h(s.name)}">Edit</button>${s.items.length?`<button data-start="${h(s.id)}">Start</button>`:''}</div>`).join('')||'<p class="item">No sessions yet.</p>'}</div>`},
+history(){const D=Array.from({length:14},(_,i)=>ago(13-i)),mx=Math.max(S.goal*60,...D.map(d=>secs(dk(d)))),L=[...S.log].reverse().slice(0,60);
+ return`<div class="row"><h2 class="grow">Last 14 days</h2><label>Daily goal (minutes)<input id="goal" type="number" min="1" max="240" inputmode="numeric" value="${S.goal}"></label></div><div class="bars">${D.map(d=>{const s=secs(dk(d));return`<div>${s?Math.round(s/60)||'<1':''}<b class="${met(dk(d))?'on':''}" style="height:${s/mx*85}%"></b></div>`}).join('')}</div><div class="days">${D.map(d=>`<span>${d.getDate()}</span>`).join('')}</div><p class="soft">Minutes of work. Red days reached the goal.</p>
+ <h2 style="margin-top:30px">Practice log</h2><div class="list">${L.map(l=>{const[y,m,d]=l.day.split('-');return`<div class="item"><div class="grow"><h3>${h(l.name)}</h3><p class="soft">${new Date(y,m-1,d).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'})}, ${dur(l.sec)}${l.done?'':', ended early'}</p></div><button data-dellog="${h(l.id)}" aria-label="Delete ${h(l.name)} on ${l.day}">Delete</button></div>`}).join('')||'<p class="item">Finished sessions show up here.</p>'}</div>
+ <h2 style="margin-top:30px">Backup</h2><p class="soft" style="margin:6px 0 12px">Everything is stored on this device only. Export a copy now and then.</p><div class="row"><button id="exp">Export backup</button><button id="imp">Import backup</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="bmsg" role="status" class="err"></p>`}};
+function draw(){document.querySelectorAll('nav button').forEach(b=>b.dataset.go===page?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('main').innerHTML=(fault?`<p class="err" role="alert">${h(fault)}</p>`:'')+V[page]()}
+// Editors
+const dlg=$('dlg');let ed;
+function editDrill(id){const d=drill(id)||{name:'',tag:TAGS[0],notes:'',work:60,url:''};
+ dlg.innerHTML=`<form id="f"><h2>${id?'Edit drill':'Add drill'}</h2><label>Name<input id="fn" required maxlength="80" value="${h(d.name)}"></label><div class="two"><label>Skill<select id="ft">${TAGS.map(t=>`<option ${t===d.tag?'selected':''}>${t}</option>`).join('')}</select></label><label>Work time (seconds)<input id="fw" type="number" inputmode="numeric" min="5" max="3600" required value="${d.work}"></label></div><label>YouTube link<input id="fu" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="Paste a link, with a start time if you like" value="${h(d.url)}"></label><label>Coaching notes<textarea id="fo" rows="3" maxlength="500">${h(d.notes)}</textarea></label><p id="fe" class="err" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" data-close>Cancel</button><span class="grow"></span>${id?'<button type="button" class="bad" id="del">Delete</button>':''}</div></form>`;
+ $('f').onsubmit=e=>{e.preventDefault();const u=$('fu').value.trim(),n=$('fn').value.trim();if(!n)return $('fe').textContent='Give the drill a name.';if(u&&!yt(u))return $('fe').textContent='That doesn’t look like a link to one YouTube video.';
+  const v={id:id||uid(),name:n,tag:$('ft').value,work:num($('fw').value,5,3600,60),url:u,notes:$('fo').value.trim()};if(id)S.drills[S.drills.findIndex(x=>x.id===id)]=v;else S.drills.push(v);save();dlg.close();draw()};
+ if(id)$('del').onclick=()=>{const n=S.sessions.filter(s=>s.items.some(i=>i.d===id)).length;if(!confirm(`Delete ${d.name}?`+(n?` It will also come out of ${n} session${n>1?'s':''}.`:'')))return;S.drills=S.drills.filter(x=>x.id!==id);S.sessions.forEach(s=>s.items=s.items.filter(i=>i.d!==id));save();dlg.close();draw()};
+ dlg.showModal()}
+function editSess(id){ed=id?JSON.parse(JSON.stringify(sess(id))):{id:uid(),name:'',rest:15,days:[],items:[]};
+ dlg.innerHTML=`<form id="f"><h2>${id?'Edit session':'New session'}</h2><div class="two"><label>Name<input id="sn" required maxlength="80" value="${h(ed.name)}"></label><label>Rest between drills (seconds)<input id="sr" type="number" inputmode="numeric" min="0" max="600" required value="${ed.rest}"></label></div><div><label>Days</label><div class="row pick" id="sd" style="margin-top:6px"></div></div><div><h3 id="st"></h3><div class="list" id="si"></div></div><label>Add a drill<select id="sa"><option value="">Choose a drill</option>${S.drills.map(d=>`<option value="${h(d.id)}">${h(d.name)}</option>`).join('')}</select></label><p id="fe" class="err" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" data-close>Cancel</button><span class="grow"></span>${id?'<button type="button" class="bad" id="del">Delete</button>':''}</div></form>`;
+ const days=()=>$('sd').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button type="button" data-d="${d}" aria-pressed="${ed.days.includes(d)}">${DAYS[d]}</button>`).join('');
+ const tot=()=>{const r=num($('sr').value,0,600,0)*Math.max(0,ed.items.length-1);$('st').textContent=ed.items.length?`${dur(total(ed))} of work, ${dur(total(ed)+r)} with rest`:'No drills yet'};
+ const items=()=>{$('si').innerHTML=ed.items.map((x,i)=>`<div class="item"><span class="grow">${h(drill(x.d).name)}</span><input type="number" inputmode="numeric" min="5" max="3600" required style="width:86px" data-w="${i}" value="${x.work}" aria-label="Seconds for ${h(drill(x.d).name)}"><button type="button" data-up="${i}" ${i?'':'disabled'} aria-label="Move up">&#8593;</button><button type="button" data-rm="${i}" aria-label="Remove ${h(drill(x.d).name)}">&#10005;</button></div>`).join('');tot()};
+ days();items();$('sr').oninput=tot;
+ $('sd').onclick=e=>{const d=e.target.dataset.d;if(d==null)return;ed.days=ed.days.includes(+d)?ed.days.filter(x=>x!==+d):[...ed.days,+d];days()};
+ $('si').onclick=e=>{const b=e.target.dataset;if(b.up)ed.items.splice(b.up-1,0,ed.items.splice(+b.up,1)[0]);else if(b.rm)ed.items.splice(+b.rm,1);else return;items()};
+ $('si').oninput=e=>{ed.items[e.target.dataset.w].work=num(e.target.value,5,3600,60);tot()};
+ $('sa').onchange=e=>{if(e.target.value){ed.items.push({d:e.target.value,work:drill(e.target.value).work});e.target.value='';$('fe').textContent='';items()}};
+ $('f').onsubmit=e=>{e.preventDefault();ed.name=$('sn').value.trim();ed.rest=num($('sr').value,0,600,15);if(!ed.name||!ed.items.length)return $('fe').textContent=ed.name?'Add at least one drill.':'Give the session a name.';if(id)S.sessions[S.sessions.findIndex(x=>x.id===id)]=ed;else S.sessions.push(ed);save();dlg.close();draw()};
+ if(id)$('del').onclick=()=>{if(confirm(`Delete ${ed.name}? The practice log stays.`)){S.sessions=S.sessions.filter(x=>x.id!==id);save();dlg.close();draw()}};
+ dlg.showModal()}
+dlg.addEventListener('click',e=>{if(e.target.closest('[data-close]'))dlg.close()});
+// Session runner
+let R=null,ac,lock;
+function beep(f,t){try{const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.frequency.value=f;o.type='square';g.gain.setValueAtTime(.25,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(ac.destination);o.start();o.stop(n+t)}catch{}}
+async function awake(on){try{if(on){if(!lock||lock.released)lock=await navigator.wakeLock.request('screen')}else{await lock?.release();lock=null}}catch{}}
+function start(id){const s=sess(id);if(!s||!s.items.length)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+ const steps=[{t:'ready',d:10,n:0}];s.items.forEach((x,i)=>{steps.push({t:'work',d:x.work,n:i});if(s.rest&&i<s.items.length-1)steps.push({t:'rest',d:s.rest,n:i+1})});
+ R={s,ds:s.items.map(i=>drill(i.d)),steps,i:0,ms:0,paused:false,last:Date.now(),work:0,vid:-1,log:{id:uid(),day:dk(new Date()),name:s.name,sec:0,done:false}};
+ $('run').hidden=false;$('rname').textContent=s.name;$('rend').textContent='End';document.querySelector('.rbot').hidden=false;awake(true);enter(0);R.timer=setInterval(tick,200)}
+function enter(i){const r=R,x=r.steps[i];r.i=i;r.ms=x.d*1000;r.last=Date.now();r.beat=0;const d=r.ds[x.n];
+ $('run').className=x.t;$('phase').textContent=x.t==='work'?d.name:x.t==='rest'?'Rest':'Get ready';const nx=r.ds[x.t==='work'?x.n+1:x.n];$('next').textContent=nx?'Next: '+nx.name:'Last drill';$('rpos').textContent=`Drill ${x.n+1} of ${r.ds.length}`;
+ if(r.vid!==x.n){r.vid=x.n;const y=yt(d.url);$('notes').textContent=d.notes;$('ytl').hidden=!y;if(y)$('ytl').href='https://www.youtube.com/watch?v='+y.id+(y.at?'&t='+y.at:'');
+  $('vid').innerHTML=!y?`<p class="soft">No video for ${h(d.name)} yet.<br>Add a link under Drills.</p>`:navigator.onLine===false?'<p class="soft">The video needs internet. The timer still works.</p>':`<iframe title="${h(d.name)} video" src="https://www.youtube-nocookie.com/embed/${y.id}?autoplay=1&mute=1&playsinline=1&rel=0${y.at?'&start='+y.at:''}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`}
+ show()}
+function show(){const s=Math.max(0,Math.ceil(R.ms/1000));$('secs').textContent=s>=60?Math.floor(s/60)+':'+p2(s%60):s;$('rpause').textContent=R.paused?'Resume':'Pause'}
+function keep(){const l=R.log;l.sec=Math.round(R.work/1000);if(l.sec<1)return;const i=S.log.findIndex(x=>x.id===l.id);if(i<0)S.log.push({...l});else S.log[i]={...l};save()}
+function tick(){const r=R;if(!r||r.paused||r.over)return;const n=Date.now(),dt=Math.min(Math.max(0,n-r.last),r.ms);r.last=n;r.ms-=dt;if(r.steps[r.i].t==='work')r.work+=dt;const s=Math.ceil(r.ms/1000);
+ if(s>0&&s<=3&&r.beat!==s){r.beat=s;beep(660,.15)}if(r.ms<=0)advance();else show()}
+function advance(){const r=R;keep();if(r.i+1<r.steps.length){enter(r.i+1);beep(r.steps[r.i].t==='work'?1040:440,.6)}else finish()}
+function finish(){const r=R;r.over=true;clearInterval(r.timer);r.log.done=true;keep();beep(1040,.9);$('run').className='rest';$('vid').innerHTML='<p class="big" style="font-size:44px">Good work.</p>';$('phase').textContent='Session done';$('secs').textContent=dur(Math.round(r.work/1000)).replace(/ .*/,'');$('next').textContent=(r.work<59500?'seconds':'minutes')+' of work';$('notes').textContent='';$('ytl').hidden=true;$('rpos').textContent='';$('rend').textContent='Close';document.querySelector('.rbot').hidden=true;awake(false)}
+function quit(){const r=R;if(!r)return;if(!r.over)keep();clearInterval(r.timer);R=null;$('vid').innerHTML='';$('run').hidden=true;awake(false);page='today';draw()}
+const pause=v=>{if(!R||R.over||R.paused===v)return;tick();if(!R||R.over)return;R.paused=v;R.last=Date.now();if(v)keep();else{ac?.resume?.();awake(true)}show()};
+$('rpause').onclick=()=>pause(!R.paused);
+$('rskip').onclick=()=>{tick();if(R&&!R.over)advance()};
+$('rback').onclick=()=>{const r=R;if(!r||r.over)return;enter(r.steps[r.i].d*1000-r.ms>3000?r.i:Math.max(0,r.i-1))};
+$('rend').onclick=()=>{if(R.over)return quit();const was=R.paused;pause(true);if(R.over)return;if(confirm('End this session? The time so far is kept.'))quit();else pause(was)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);else if(!R&&!dlg.open)draw()});
+addEventListener('storage',e=>{if(e.key===KEY&&!R&&!dlg.open){load();draw()}});
+// Pages, history and backup
+document.querySelector('nav').onclick=e=>{const g=e.target.dataset.go;if(g){page=g;draw();scrollTo(0,0)}};
+$('main').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.start)start(d.start);else if(d.drill!=null)editDrill(d.drill);else if(d.sess!=null)editSess(d.sess);
+ else if(d.dellog){if(confirm('Delete this entry from the log?')){S.log=S.log.filter(l=>l.id!==d.dellog);save();draw()}}
+ else if(b.id==='imp')$('file').click();
+ else if(b.id==='exp'){const f=new File([JSON.stringify(S,null,1)],`stick-time-${dk(new Date())}.json`,{type:'application/json'});
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(x){if(x.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}});
+$('main').addEventListener('change',async e=>{if(e.target.id==='goal'){S.goal=num(e.target.value,1,240,S.goal);save();draw()}
+ if(e.target.id==='file'){const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=clean(JSON.parse(await f.text()));if(!confirm(`Replace everything on this device with ${n.drills.length} drills, ${n.sessions.length} sessions and ${n.log.length} log entries?`))return;S=n;save();draw();$('bmsg').textContent=fault||'Backup restored.'}catch{$('bmsg').textContent='That file is not a Stick Time backup. Nothing was changed.'}}});
+load();draw();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
