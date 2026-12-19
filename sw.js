@@ -1,7 +1,7 @@
 // Keeps a copy of the app so the timer and drills open without internet.
 // Online, the newest version always wins.
-const CACHE = 'stick-time-v1';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon.png'];
+const CACHE = 'stick-time-v2';
+const FILES = ['./', 'index.html', 'manifest.json', 'icon.png', 'font.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
