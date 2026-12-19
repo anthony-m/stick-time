@@ -43,10 +43,11 @@ dialog{width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overfl
 form{display:grid;gap:14px}.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 .pick button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
 .err{color:var(--red);font-weight:600}
-#run{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#run{position:fixed;inset:0;z-index:5;background:var(--bg);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #run.work{--clock:var(--red)}#run.rest,#run.ready{--clock:var(--blue)}
 .rtop{display:flex;gap:14px;align-items:center;padding:10px 20px;border-bottom:3px solid var(--clock)}
-.rmid{display:grid;gap:20px;padding:16px 20px;overflow:auto;align-content:center}@media(min-width:800px) and (orientation:landscape){.rmid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}}
+.rtop{grid-row:1}#up{grid-row:2;background:var(--blue);color:var(--on);text-align:center;text-wrap:balance;padding:14px 20px 18px;font-size:clamp(40px,min(8vw,11dvh),96px)}#up small{display:block;font-size:.42em;font-weight:600}.rmid{grid-row:3}.rbot{grid-row:4}
+.rmid{display:grid;gap:20px;padding:16px 20px;overflow:auto;align-content:safe center}@media(orientation:landscape){#run:not(.work) #vid{width:min(100%,calc(36dvh*16/9));margin:auto}}@media(max-width:600px){#notes{flex:1 1 100%}}@media(min-width:800px) and (orientation:landscape){.rmid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center}}
 #vid{aspect-ratio:16/9;background:var(--ice);border-radius:12px;overflow:hidden;display:grid;place-items:center;text-align:center;padding:0}#vid iframe{width:100%;height:100%;border:0}#vid p{padding:20px;font-size:20px}
 .clock{text-align:center}#secs{font-size:clamp(110px,19vw,230px);color:var(--clock);font-variant-numeric:tabular-nums;line-height:.95}
 #phase{font-size:34px}#next{font-size:19px}
@@ -58,7 +59,7 @@ form{display:grid;gap:14px}.two{display:grid;gap:14px;grid-template-columns:repe
 <dialog id="dlg"></dialog><dialog id="crop"></dialog><input id="pf" type="file" accept="image/*" hidden>
 <section id="run" hidden aria-label="Session running">
 <div class="rtop"><h3 id="rname" class="grow"></h3><span id="rpos" class="soft"></span><button id="rend">End</button></div>
-<div class="rmid"><div><div id="vid"></div><div class="row" style="margin-top:10px"><p id="notes" class="grow"></p><button id="rplay">Play clip</button><a id="ytl" class="btn" target="_blank" rel="noopener">Open in YouTube</a></div></div>
+<p id="up" class="big" aria-live="polite" hidden></p><div class="rmid"><div><div id="vid"></div><div class="row" style="margin-top:10px"><p id="notes" class="grow"></p><button id="rplay">Play clip</button><a id="ytl" class="btn" target="_blank" rel="noopener">Open in YouTube</a></div></div>
 <div class="clock"><p id="phase" class="big" aria-live="polite"></p><p id="secs" class="big"></p><p id="next" class="soft"></p></div></div>
 <div class="rbot"><button id="rback">Back</button><button id="rpause" class="go">Pause</button><button id="rskip">Skip</button></div>
 </section>
@@ -241,7 +242,7 @@ function start(id){const s=sess(id);if(!s||!s.items.length)return;try{ac=ac||new
  R={s,ds:s.items.map(i=>drill(i.d)),steps,i:0,ms:0,paused:false,last:Date.now(),work:0,cat:{},vid:-1,log:{id:uid(),day:dk(new Date()),name:s.name,sec:0,done:false}};
  $('run').hidden=false;$('rname').textContent=s.name;$('rend').textContent='End';document.querySelector('.rbot').hidden=false;awake(true);enter(0);R.timer=setInterval(tick,200)}
 function enter(i){const r=R,x=r.steps[i];r.i=i;r.ms=x.d*1000;r.last=Date.now();r.beat=0;const d=r.ds[x.n];
- $('run').className=x.t;$('phase').textContent=x.t==='work'?d.name:x.t==='rest'?'Rest':'Get ready';const nx=r.ds[x.t==='work'?x.n+1:x.n];$('next').textContent=nx?'Next: '+nx.name:'Last drill';$('rpos').textContent=`Drill ${x.n+1} of ${r.ds.length}`;
+ $('run').className=x.t;$('phase').textContent=x.t==='work'?d.name:x.t==='rest'?'Rest':'Get ready';const nx=r.ds[x.t==='work'?x.n+1:x.n];const up=x.t!=='work';$('up').hidden=!up;$('up').innerHTML=up?`<small>${x.t==='rest'?'Next':'First'}</small>${h(d.name)}`:'';$('next').textContent=up?'':nx?'Next: '+nx.name:'Last drill';$('rpos').textContent=`Drill ${x.n+1} of ${r.ds.length}`;
  if(r.vid!==x.n){r.vid=x.n;const y=yt(d.url);$('notes').textContent=d.notes;$('ytl').hidden=!y;if(y)$('ytl').href='https://www.youtube.com/watch?v='+y.id+(from(d)?'&t='+Math.floor(from(d)):'');
   if(r.m)r.m.stop();r.m=null;still()}
  show()}
@@ -254,7 +255,7 @@ function keep(){const l=R.log;l.sec=Math.round(R.work/1000);l.cats=Object.fromEn
 function tick(){const r=R;if(!r||r.paused||r.over)return;const n=Date.now(),dt=Math.min(Math.max(0,n-r.last),r.ms);r.last=n;r.ms-=dt;if(r.steps[r.i].t==='work'){const t=r.ds[r.steps[r.i].n].tag;r.work+=dt;r.cat[t]=(r.cat[t]||0)+dt}const s=Math.ceil(r.ms/1000);
  if(s>0&&s<=3&&r.beat!==s){r.beat=s;beep(660,.15)}if(r.ms<=0)advance();else show()}
 function advance(){const r=R;keep();if(r.i+1<r.steps.length){enter(r.i+1);beep(r.steps[r.i].t==='work'?1040:440,.6)}else finish()}
-function finish(){const r=R;r.over=true;clearInterval(r.timer);r.log.done=true;keep();beep(1040,.9);$('run').className='rest';if(r.m)r.m.stop();$('vid').innerHTML='<p class="big" style="font-size:44px">Good work.</p>';$('phase').textContent='Session done';$('secs').textContent=dur(Math.round(r.work/1000)).replace(/ .*/,'');$('next').textContent=(r.work<59500?'seconds':'minutes')+' of work';$('notes').textContent='';$('ytl').hidden=$('rplay').hidden=true;$('rpos').textContent='';$('rend').textContent='Close';document.querySelector('.rbot').hidden=true;awake(false)}
+function finish(){const r=R;r.over=true;clearInterval(r.timer);r.log.done=true;keep();beep(1040,.9);$('run').className='rest';if(r.m)r.m.stop();$('vid').innerHTML='<p class="big" style="font-size:44px">Good work.</p>';$('phase').textContent='Session done';$('secs').textContent=dur(Math.round(r.work/1000)).replace(/ .*/,'');$('next').textContent=(r.work<59500?'seconds':'minutes')+' of work';$('notes').textContent='';$('ytl').hidden=$('rplay').hidden=$('up').hidden=true;$('rpos').textContent='';$('rend').textContent='Close';document.querySelector('.rbot').hidden=true;awake(false)}
 function quit(){const r=R;if(!r)return;if(!r.over)keep();clearInterval(r.timer);if(r.m)r.m.stop();R=null;$('vid').innerHTML='';$('run').hidden=true;awake(false);page='today';draw()}
 const pause=v=>{if(!R||R.over||R.paused===v)return;tick();if(!R||R.over)return;R.paused=v;R.last=Date.now();if(R.m)R.m.hold(v);if(v)keep();else{ac?.resume?.();awake(true)}show()};
 $('rpause').onclick=()=>pause(!R.paused);
