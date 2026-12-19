@@ -83,7 +83,9 @@ const tm=v=>{v=String(v??'').trim();if(!v)return 0;const m=v.match(/^(?:(\d+):)?
 const from=d=>d.start||(yt(d.url)||{}).at||0,clip=d=>d.end>from(d);
 // Drill names come from the video's own chapters. Times are estimates until checked in "Set clips".
 const PACK='ht20',VID='https://www.youtube.com/watch?v=j1aHxpsm3AI',PACKED=[['First drill','Hands',2,28],['Narrow','Hands',28,36],['Forehand','Hands',36,47],['Backhand','Weak side',47,57],['5-point toe drag','Toe drag',57,85],['4 widths drill','Control',85,103],['Triangle puck swap','Control',103,120],['Bottom hand only','Weak side',120,133],['Back to front','Control',133,145],['Single leg','Control',145,158]];
-function addPack(){if(S.packs.includes(PACK))return;PACKED.forEach(([name,tag,start,end],i)=>{const id=PACK+'-'+(i+1);if(!drill(id))S.drills.push({id,name,tag,notes:'',work:60,url:VID,start,end,rough:true})});S.packs.push(PACK);save()}
+function addPack(){if(!S.packs.includes(PACK)){PACKED.forEach(([name,tag,start,end],i)=>{const id=PACK+'-'+(i+1);if(!drill(id))S.drills.push({id,name,tag,notes:'',work:60,url:VID,start,end,rough:true})});S.packs.push(PACK);save()}
+ // Ten minutes of work, shared evenly by whichever of the video's drills are still here.
+ const SP=PACK+'-session';if(!S.packs.includes(SP)){const ids=PACKED.map((_,i)=>PACK+'-'+(i+1)).filter(drill),n=ids.length;if(n&&!sess(SP))S.sessions.push({id:SP,name:'Video 10',rest:10,days:[],items:ids.map((d,i)=>({d,work:Math.floor(600/n)+(i<600%n?1:0)}))});S.packs.push(SP);save()}}
 let S,page='today',fault='';
 function load(){let raw=null;try{raw=localStorage.getItem(KEY);S=raw?clean(JSON.parse(raw)):seed()}catch(e){S=seed();fault='Saved data could not be read. The starter drills are showing.';try{if(raw)localStorage.setItem(KEY+'.damaged',raw)}catch{}}if(!fault)addPack()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));fault='';return true}catch{fault='This browser is not saving changes. Check that private browsing is off.';return false}}
